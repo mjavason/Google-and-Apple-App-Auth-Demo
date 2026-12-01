@@ -51,7 +51,7 @@ export default function TestPage() {
       <Button
         title={'Social SignIn Page'}
         onPress={() => {
-          router.push('/');
+          router.replace('/');
         }}
       />
       <Text style={styles.result}>{result}</Text>

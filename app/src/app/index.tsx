@@ -133,11 +133,10 @@ export default function LoginPage() {
         disabled={loading}
       />
       <Button
-        title={loading ? 'Signing in...' : 'Test Page'}
+        title={'Test Page'}
         onPress={() => {
-          router.push('/test');
+          router.replace('/test');
         }}
-        disabled={loading}
       />
     </View>
   );
