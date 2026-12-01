@@ -6,7 +6,7 @@ A full-stack Firebase authentication demo that combines an Expo React Native app
 
 ```text
 app-auth-demo/
-├── app/       Expo Router app and React Native login screen
+├── app/       Expo Router app and React Native authentication screen
 ├── api/       Express API with Firebase Admin and Swagger
 ├── frontend/  Google/Apple browser sign-in and callback page
 └── README.md
@@ -14,11 +14,12 @@ app-auth-demo/
 
 ## How it works
 
-1. The Expo app generates an unpredictable `state` value and an `app://` redirect URI.
+1. The Expo app generates an unpredictable `state` value and a redirect URI.
 2. It opens `frontend/index.html` in a browser.
 3. The browser page uses Firebase popup authentication for Google or Apple.
-4. The browser returns the Firebase ID token and `state` to the Expo app through the custom redirect URI.
-5. The app validates the returned `state`, sends the ID token to `POST /firebase/sign-in`, and displays the verified Firebase user.
+4. Once Firebase returns an ID token, the browser displays its success screen.
+5. When the user clicks **Continue to App**, the browser validates the redirect URI and returns the ID token and `state` to the app.
+6. The app validates the returned `state`, sends the ID token to `POST /firebase/sign-in`, and displays the verified Firebase user.
 
 ## Prerequisites
 
@@ -101,7 +102,7 @@ npm run ios
 npm run web
 ```
 
-The app entry point is [app/src/app/login.tsx](./app/src/app/login.tsx). Its custom redirect uses the `app` scheme configured in [app/app.json](./app/app.json).
+The app authentication screen is [app/src/app/index.tsx](./app/src/app/index.tsx). Its custom redirect uses the `app` scheme configured in [app/app.json](./app/app.json).
 
 ## Browser callback setup
 
