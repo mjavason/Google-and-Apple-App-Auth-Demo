@@ -13,6 +13,15 @@ type AuthenticatedUser = {
   photo?: string | null;
 };
 
+type SignInResponse = {
+  success: boolean;
+  uid?: string;
+  email?: string | null;
+  name?: string | null;
+  photo?: string | null;
+  message?: string;
+};
+
 WebBrowser.maybeCompleteAuthSession();
 
 export default function LoginPage() {
@@ -52,38 +61,42 @@ export default function LoginPage() {
 
       const callbackUrl = new URL(result.url);
 
-      const code = callbackUrl.searchParams.get('code');
+      const idToken = callbackUrl.searchParams.get('idToken');
       const returnedState = callbackUrl.searchParams.get('state');
 
-      if (!code || returnedState !== state) {
+      if (!idToken || returnedState !== state) {
         throw new Error('Invalid authentication response.');
       }
 
       console.log('[AUTH] Callback validated');
 
       const response = await fetch(
-        `${API_URL}/auth/mobile/redeem`,
+        `${API_URL}/firebase/sign-in`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ code, state }),
+          body: JSON.stringify({ idToken }),
         },
       );
 
-      const data = await response.json();
+      const data: SignInResponse = await response.json();
 
-      if (!response.ok || !data.success || !data.user) {
+      if (!response.ok || !data.success || typeof data.uid !== 'string') {
         throw new Error(data.message || 'Authentication failed.');
       }
 
-      setUser(data.user);
+      const authenticatedUser: AuthenticatedUser = {
+        uid: data.uid,
+        email: data.email ?? null,
+        name: data.name ?? null,
+        photo: data.photo ?? null,
+      };
 
-      Alert.alert(
-        'Success',
-        `Welcome ${data.user.email ?? 'User'}`,
-      );
+      setUser(authenticatedUser);
+
+      Alert.alert('Success', `Welcome ${authenticatedUser.email ?? 'User'}`);
 
     } catch (error) {
       console.error('[AUTH] Sign-in error:', error);

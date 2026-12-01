@@ -1,6 +1,6 @@
 # Google + Apple App Auth Demo
 
-A full-stack Firebase authentication demo that combines an Expo React Native app, an Express/TypeScript API, and a browser sign-in page. The browser supports Google and Apple sign-in, exchanges the Firebase ID token for a short-lived code, and returns that code to the Expo app through its custom URL scheme.
+A full-stack Firebase authentication demo that combines an Expo React Native app, an Express/TypeScript API, and a browser sign-in page. The browser supports Google and Apple sign-in and returns the Firebase ID token to the Expo app through its custom URL scheme.
 
 ## Repository layout
 
@@ -17,12 +17,8 @@ app-auth-demo/
 1. The Expo app generates an unpredictable `state` value and an `app://` redirect URI.
 2. It opens `frontend/index.html` in a browser.
 3. The browser page uses Firebase popup authentication for Google or Apple.
-4. The page sends the Firebase ID token and `state` to `POST /auth/mobile/exchange`.
-5. The API verifies the token and creates a one-time, 60-second authorization code.
-6. The browser sends the code and `state` to the Expo app through the custom redirect URI.
-7. The app validates the returned `state`, calls `POST /auth/mobile/redeem`, and displays the resolved Firebase user.
-
-The one-time code is stored only in memory and is invalidated after the first redemption attempt.
+4. The browser returns the Firebase ID token and `state` to the Expo app through the custom redirect URI.
+5. The app validates the returned `state`, sends the ID token to `POST /firebase/sign-in`, and displays the verified Firebase user.
 
 ## Prerequisites
 
@@ -122,7 +118,7 @@ Open or configure the callback URL as:
 http://127.0.0.1:5500/frontend/index.html
 ```
 
-The browser page's Firebase configuration and API base URL are currently configured directly inside [frontend/index.html](./frontend/index.html). Update both values for your Firebase project and deployed backend.
+The browser page's Firebase configuration is currently configured directly inside [frontend/index.html](./frontend/index.html). Update it for your Firebase project. The app's API URL is configured with `EXPO_PUBLIC_API_URL`.
 
 `frontend/auth-test.html` is a simple redirect test and does not perform Firebase or API authentication.
 
@@ -133,8 +129,6 @@ The browser page's Firebase configuration and API base URL are currently configu
 | `GET` | `/` | Health/status response |
 | `GET` | `/api` | Demo request to `httpbin.org` |
 | `POST` | `/firebase/sign-in` | Verify a Firebase ID token |
-| `POST` | `/auth/mobile/exchange` | Exchange an ID token and state for a one-time code |
-| `POST` | `/auth/mobile/redeem` | Redeem a code and return the Firebase user |
 
 Example direct token verification:
 
@@ -151,5 +145,5 @@ POST /firebase/sign-in
 - Run the API and frontend callback page on origins reachable from the app/browser.
 - Google and Apple popup sign-in require a browser environment.
 - Register the Expo custom scheme and test deep links on both the emulator and physical device.
-- This demo does not implement secure persistent sessions, refresh-token rotation, account linking, or multi-instance code storage.
+- This demo does not implement secure persistent sessions, refresh-token rotation, or account linking.
 - Do not publish Firebase Admin private keys or service-account JSON files.

@@ -304,10 +304,6 @@
             appId: "1:216685549681:web:4ba2c813f8c9439fc0a3d0"
         };
 
-        const API_URL =
-            "https://google-and-apple-app-auth-demo-backend.onrender.com";
-
-
         // Initialize Firebase only once.
         if (!firebase.apps.length) {
             firebase.initializeApp(firebaseConfig);
@@ -347,7 +343,7 @@
         const redirectUri = params.get("redirect_uri");
 
 
-        // Store callback URL after successful exchange.
+        // Store callback URL after Firebase sign-in.
         let callbackUrl = null;
 
 
@@ -409,49 +405,10 @@
                 const idToken = await user.getIdToken();
 
 
-                setLoading("Completing authentication...");
+                setLoading("Returning to app...");
 
 
-                // 3. Exchange Firebase token with backend.
-                const response = await fetch(
-                    `${API_URL}/auth/mobile/exchange`,
-                    {
-                        method: "POST",
-
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-
-                        body: JSON.stringify({
-                            idToken,
-                            state
-                        })
-                    }
-                );
-
-
-                const data = await response.json();
-
-                console.log(
-                    "[AUTH] Exchange response:",
-                    response.status
-                );
-
-
-                if (!response.ok || !data.success || !data.code) {
-
-                    throw new Error(
-                        data.message ||
-                        "Authentication exchange failed."
-                    );
-
-                }
-
-
-                console.log("[AUTH] Authorization code received");
-
-
-                // 4. Construct the original Expo callback.
+                // 3. Return the Firebase token to Expo for backend verification.
                 const callback = new URL(redirectUri);
 
                 if (callback.protocol !== "app:") {
@@ -461,14 +418,14 @@
                 }
 
 
-                callback.searchParams.set("code", data.code);
+                callback.searchParams.set("idToken", idToken);
 
                 callback.searchParams.set("state", state);
 
                 callbackUrl = callback.toString();
 
 
-                // 5. Show success screen.
+                // 4. Show success screen.
                 userEmail.textContent = user.email || "";
 
                 loginView.classList.add("hidden");
@@ -533,7 +490,7 @@
         }
 
 
-        // 6. Explicit user interaction to return to Expo.
+        // 5. Explicit user interaction to return to Expo.
         continueBtn.addEventListener("click", () => {
 
             if (!callbackUrl) {
