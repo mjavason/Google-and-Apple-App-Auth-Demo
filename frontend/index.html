@@ -281,6 +281,8 @@
 
             <br />
 
+            <p id="returnError" class="error hidden" role="alert"></p>
+
             <button id="continueBtn" class="primary">
                 Continue to App
             </button>
@@ -334,6 +336,7 @@
 
         const status = document.getElementById("status");
         const userEmail = document.getElementById("userEmail");
+        const returnError = document.getElementById("returnError");
 
 
         // Expo authentication parameters.
@@ -343,8 +346,7 @@
         const redirectUri = params.get("redirect_uri");
 
 
-        // Store callback URL after Firebase sign-in.
-        let callbackUrl = null;
+        let firebaseIdToken = null;
 
 
         // Display authentication errors.
@@ -375,11 +377,6 @@
         // Shared authentication flow for Google and Apple.
         async function signInWithProvider(provider, providerName) {
 
-            if (!state || !redirectUri) {
-                showError("Invalid authentication request.");
-                return;
-            }
-
             try {
 
                 setLoading("Signing in...");
@@ -402,30 +399,13 @@
 
 
                 // 2. Obtain Firebase ID token.
-                const idToken = await user.getIdToken();
+                firebaseIdToken = await user.getIdToken();
 
 
                 setLoading("Returning to app...");
 
 
-                // 3. Return the Firebase token to Expo for backend verification.
-                const callback = new URL(redirectUri);
-
-                if (callback.protocol !== "app:") {
-                    throw new Error(
-                        "Invalid application redirect URI."
-                    );
-                }
-
-
-                callback.searchParams.set("idToken", idToken);
-
-                callback.searchParams.set("state", state);
-
-                callbackUrl = callback.toString();
-
-
-                // 4. Show success screen.
+                // Show the success screen as soon as Firebase returns the token.
                 userEmail.textContent = user.email || "";
 
                 loginView.classList.add("hidden");
@@ -492,19 +472,32 @@
 
         // 5. Explicit user interaction to return to Expo.
         continueBtn.addEventListener("click", () => {
+            try {
+                if (!firebaseIdToken) {
+                    throw new Error("Firebase ID token is missing.");
+                }
 
-            if (!callbackUrl) {
-                return;
+                if (!state || !redirectUri) {
+                    throw new Error("Missing authentication callback details.");
+                }
+
+                const callback = new URL(redirectUri);
+
+                if (!["app:", "exp:"].includes(callback.protocol)) {
+                    throw new Error("Invalid application redirect URI.");
+                }
+
+                callback.searchParams.set("idToken", firebaseIdToken);
+                callback.searchParams.set("state", state);
+
+                continueBtn.disabled = true;
+                continueBtn.textContent = "Returning to application...";
+                window.location.href = callback.toString();
+            } catch (error) {
+                returnError.textContent =
+                    error.message || "Unable to return to the application.";
+                returnError.classList.remove("hidden");
             }
-
-            continueBtn.disabled = true;
-
-            continueBtn.textContent =
-                "Returning to application...";
-
-
-            // Keep navigation directly inside this click handler.
-            window.location.href = callbackUrl;
 
         });
 

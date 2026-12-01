@@ -50,7 +50,7 @@
     "gradle:build": "android\\gradlew.bat -p android assembleDebug --console=plain -q",
     "gradle:build-verbose": "android\\gradlew.bat -p android assembleDebug --console=rich",
     "adb:install": "adb install -r android/app/build/outputs/apk/debug/app-debug.apk",
-    "adb:port-forward": "adb reverse tcp:8081 tcp:8081"
+    "adb:port-forward": "adb reverse tcp:5500 tcp:5500"
   },
   "private": true
 }
